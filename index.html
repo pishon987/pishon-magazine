@@ -33,7 +33,17 @@ body.mobile .cover::after{inset:calc(52px + env(safe-area-inset-top) + 14px) 12p
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}.card{background:#fff;border:1px solid #e7e0d0;border-radius:22px;padding:24px;box-shadow:0 12px 35px #0000000d}.card p{font-size:16px}
 .num{font-size:clamp(48px,6vw,82px);font-weight:900;letter-spacing:-.05em;color:var(--accent)}.num small{font-size:.35em;color:var(--gold)}
 .timeline{border-left:3px solid var(--accent);margin:34px 0;padding-left:26px;display:grid;gap:26px}.timeline div{position:relative}.timeline div:before{content:"";position:absolute;left:-35px;top:6px;width:15px;height:15px;border-radius:50%;background:var(--gold)}
-.quote{font-size:clamp(28px,4vw,52px);line-height:1.3;font-weight:800;letter-spacing:-.03em;max-width:900px}.folio{display:none}#folioLabel{position:fixed;left:24px;bottom:24px;z-index:12;background:rgba(17,17,17,.72);color:#fff;padding:6px 12px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.16em;backdrop-filter:blur(8px);pointer-events:none}
+.quote{font-size:clamp(28px,4vw,52px);line-height:1.3;font-weight:800;letter-spacing:-.03em;max-width:900px}.folio{display:none}#folioLabel{position:fixed;left:24px;bottom:24px;z-index:20;background:rgba(17,17,17,.84);color:#fff;border:1px solid rgba(255,255,255,.24);padding:8px 14px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.14em;backdrop-filter:blur(10px);cursor:pointer;display:flex;align-items:center;gap:6px;transition:background .15s}
+#folioLabel:active{transform:scale(.97)}
+#tocMenu{position:fixed;left:24px;bottom:68px;z-index:25;min-width:240px;max-width:calc(100vw - 48px);background:rgba(18,19,18,.95);color:#f9f6f0;border:1px solid rgba(232,203,146,.34);border-radius:18px;padding:10px;backdrop-filter:blur(14px);box-shadow:0 18px 50px rgba(0,0,0,.45);display:none;flex-direction:column;gap:4px}
+#tocMenu.open{display:flex}
+#tocMenu button{width:100%;border:0;background:transparent;color:inherit;text-align:left;padding:10px 12px;border-radius:12px;font-size:14px;display:flex;align-items:center;gap:10px}
+#tocMenu button .n{color:#e8cb92;font-size:11px;font-weight:800;letter-spacing:.1em;min-width:46px}
+#tocMenu button.active{background:rgba(232,203,146,.2);color:#fff;font-weight:700}
+#tocMenu button:hover{background:rgba(255,255,255,.08)}
+#tocBackdrop{position:fixed;inset:0;z-index:24;display:none}
+#tocBackdrop.open{display:block}
+body.mobile #tocMenu{left:16px;bottom:calc(68px + env(safe-area-inset-bottom))}
 footer{position:fixed;left:0;right:0;bottom:0;height:6px;background:#00000033;z-index:11}#bar{height:100%;width:0;background:var(--gold);transition:width .25s}
 .arrows{position:fixed;right:18px;bottom:22px;z-index:12;display:flex;gap:8px}.arrows button{background:#111;color:#fff;width:44px;height:44px;padding:0;font-size:20px}
 .hint{color:#ffffffbb;font-size:13px}
@@ -101,9 +111,15 @@ body.mobile p,body.mobile .lead{max-width:34em}
 <article class="card"><h3>만드는 사람들</h3><p><span class=nb>함께 일하는 에이전트들의</span> <span class=nb>역할과 검수 방식을</span> <span class=nb>소개합니다.</span></p></article>
 <article class="card"><h3>독자 질문</h3><p><span class=nb>궁금한 주제를 보내 주세요.</span> <span class=nb>다음 호에서 답합니다.</span></p></article></div>
 <p style="margin-top:40px"><b>올해도 힘드셨죠? 잊지 마세요. 내일도 해가 뜹니다.</b><br><span class=nb>Pishon Magazine</span> <span class=nb>2026년 12월호</span></p><span class="folio">END</span></section>
-</main><div id="folioLabel">COVER</div><div class="arrows"><button id="prev" aria-label="이전">‹</button><button id="next" aria-label="다음">›</button></div><footer><div id="bar"></div></footer>
+</main><div id="tocBackdrop"></div><nav id="tocMenu" aria-label="목차"></nav><button type="button" id="folioLabel" aria-expanded="false">COVER · 1 / 7 ▾</button><div class="arrows"><button id="prev" aria-label="이전">‹</button><button id="next" aria-label="다음">›</button></div><footer><div id="bar"></div></footer>
 <script>
-const book=document.getElementById('book'),bar=document.getElementById('bar'),folioEl=document.getElementById('folioLabel'),pages=[...document.querySelectorAll('.page')],labels=pages.map((p,idx)=>p.querySelector('.folio')?.textContent?.trim()||String(idx+1).padStart(2,'0'));let i=0;function syncUI(){syncUI();if(folioEl)folioEl.textContent=labels[i]+' · '+(i+1)+' / '+pages.length;}
+const book=document.getElementById('book'),bar=document.getElementById('bar'),folioEl=document.getElementById('folioLabel'),pages=[...document.querySelectorAll('.page')],labels=pages.map((p,idx)=>p.querySelector('.folio')?.textContent?.trim()||String(idx+1).padStart(2,'0'));let i=0;const tocMenu=document.getElementById('tocMenu'),tocBg=document.getElementById('tocBackdrop');
+const titles=['표지','발행인 인사말','한 달을 숫자로','12월의 장면들','에세이','함께 만든 팀','다음 호에서는'];
+if(tocMenu){pages.forEach((_,idx)=>{const b=document.createElement('button');b.type='button';b.innerHTML=`<span class="n">${labels[idx]}</span><span>${titles[idx]||('페이지 '+(idx+1))}</span>`;b.onclick=()=>{go(idx);toggleToc(false);};tocMenu.appendChild(b);});}
+function toggleToc(open){const on=open!==undefined?open:!tocMenu.classList.contains('open');tocMenu.classList.toggle('open',on);tocBg.classList.toggle('open',on);folioEl.setAttribute('aria-expanded',String(on));}
+folioEl.onclick=()=>toggleToc();
+tocBg.onclick=()=>toggleToc(false);
+function syncUI(){bar.style.width=((i+1)/pages.length*100)+'%';if(folioEl)folioEl.textContent=labels[i]+' · '+(i+1)+' / '+pages.length+' ▾';if(tocMenu){[...tocMenu.children].forEach((b,idx)=>b.classList.toggle('active',idx===i));}}
 function go(n){i=Math.max(0,Math.min(pages.length-1,n));book.scrollTo({left:i*book.clientWidth,behavior:'smooth'});syncUI()}
 document.getElementById('next').onclick=()=>go(i+1);document.getElementById('prev').onclick=()=>go(i-1);
 addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
