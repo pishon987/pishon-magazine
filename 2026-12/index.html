@@ -33,7 +33,7 @@ body.mobile .cover::after{inset:calc(52px + env(safe-area-inset-top) + 14px) 12p
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}.card{background:#fff;border:1px solid #e7e0d0;border-radius:22px;padding:24px;box-shadow:0 12px 35px #0000000d}.card p{font-size:16px}
 .num{font-size:clamp(48px,6vw,82px);font-weight:900;letter-spacing:-.05em;color:var(--accent)}.num small{font-size:.35em;color:var(--gold)}
 .timeline{border-left:3px solid var(--accent);margin:34px 0;padding-left:26px;display:grid;gap:26px}.timeline div{position:relative}.timeline div:before{content:"";position:absolute;left:-35px;top:6px;width:15px;height:15px;border-radius:50%;background:var(--gold)}
-.quote{font-size:clamp(28px,4vw,52px);line-height:1.3;font-weight:800;letter-spacing:-.03em;max-width:900px}.folio{position:absolute;right:28px;bottom:20px;color:var(--muted);font-size:12px;letter-spacing:.15em}
+.quote{font-size:clamp(28px,4vw,52px);line-height:1.3;font-weight:800;letter-spacing:-.03em;max-width:900px}.folio{display:none}#folioLabel{position:fixed;left:24px;bottom:24px;z-index:12;background:rgba(17,17,17,.72);color:#fff;padding:6px 12px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.16em;backdrop-filter:blur(8px);pointer-events:none}
 footer{position:fixed;left:0;right:0;bottom:0;height:6px;background:#00000033;z-index:11}#bar{height:100%;width:0;background:var(--gold);transition:width .25s}
 .arrows{position:fixed;right:18px;bottom:22px;z-index:12;display:flex;gap:8px}.arrows button{background:#111;color:#fff;width:44px;height:44px;padding:0;font-size:20px}
 .hint{color:#ffffffbb;font-size:13px}
@@ -55,7 +55,7 @@ body.mobile .num{font-size:38px}
 body.mobile .timeline{margin:22px 0;gap:18px;padding-left:22px}
 body.mobile .timeline div:before{left:-31px}
 body.mobile .quote{font-size:26px;line-height:1.42}
-body.mobile .folio{left:20px;right:auto;bottom:calc(22px + env(safe-area-inset-bottom))}
+body.mobile #folioLabel{left:16px;bottom:calc(22px + env(safe-area-inset-bottom))}
 body.mobile .arrows{right:16px;bottom:calc(14px + env(safe-area-inset-bottom))}
 body.mobile .arrows button{width:42px;height:42px}
 /* line-break care: keep phrases together, balance headings, no orphan words */
@@ -101,10 +101,10 @@ body.mobile p,body.mobile .lead{max-width:34em}
 <article class="card"><h3>만드는 사람들</h3><p><span class=nb>함께 일하는 에이전트들의</span> <span class=nb>역할과 검수 방식을</span> <span class=nb>소개합니다.</span></p></article>
 <article class="card"><h3>독자 질문</h3><p><span class=nb>궁금한 주제를 보내 주세요.</span> <span class=nb>다음 호에서 답합니다.</span></p></article></div>
 <p style="margin-top:40px"><b>올해도 힘드셨죠? 잊지 마세요. 내일도 해가 뜹니다.</b><br><span class=nb>Pishon Magazine</span> <span class=nb>2026년 12월호</span></p><span class="folio">END</span></section>
-</main><div class="arrows"><button id="prev" aria-label="이전">‹</button><button id="next" aria-label="다음">›</button></div><footer><div id="bar"></div></footer>
+</main><div id="folioLabel">COVER</div><div class="arrows"><button id="prev" aria-label="이전">‹</button><button id="next" aria-label="다음">›</button></div><footer><div id="bar"></div></footer>
 <script>
-const book=document.getElementById('book'),bar=document.getElementById('bar'),pages=[...document.querySelectorAll('.page')];let i=0;
-function go(n){i=Math.max(0,Math.min(pages.length-1,n));book.scrollTo({left:i*book.clientWidth,behavior:'smooth'});bar.style.width=((i+1)/pages.length*100)+'%'}
+const book=document.getElementById('book'),bar=document.getElementById('bar'),folioEl=document.getElementById('folioLabel'),pages=[...document.querySelectorAll('.page')],labels=pages.map((p,idx)=>p.querySelector('.folio')?.textContent?.trim()||String(idx+1).padStart(2,'0'));let i=0;function syncUI(){syncUI();if(folioEl)folioEl.textContent=labels[i]+' · '+(i+1)+' / '+pages.length;}
+function go(n){i=Math.max(0,Math.min(pages.length-1,n));book.scrollTo({left:i*book.clientWidth,behavior:'smooth'});syncUI()}
 document.getElementById('next').onclick=()=>go(i+1);document.getElementById('prev').onclick=()=>go(i-1);
 addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
 book.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();book.scrollLeft+=e.deltaY}},{passive:false});
