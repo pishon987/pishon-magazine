@@ -75,6 +75,11 @@ body.mobile h1{font-size:clamp(36px,9.8vw,44px)}
 body.mobile .kicker,body.mobile .pill,body.mobile h3{white-space:nowrap}
 body.mobile .quote{font-size:24px}
 body.mobile p,body.mobile .lead{max-width:34em}
+.closing{background:radial-gradient(circle at 50% 78%,rgba(232,188,108,.28) 0%,rgba(24,27,26,0) 48%),linear-gradient(180deg,#121514 0%,#191d1c 62%,#23201b 100%);color:#f9f6f0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.closing .quote{font-family:Georgia,"Noto Serif KR","AppleMyungjo",serif;font-weight:700;font-size:clamp(28px,4.6vw,54px);line-height:1.45;color:#faf6ef;margin:0 auto}
+.closing .rule{width:44px;height:1px;background:rgba(232,203,146,.65);margin:28px auto}
+.closing .sig{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#e8cb92;margin:0}
+body.mobile .closing .quote{font-size:26px;line-height:1.5}
 @media(max-width:768px){.hint{display:none}}
 </style></head><body>
 <header><b>PISHON MAGAZINE</b><span class="hint">휠·방향키·옆으로 밀어 넘기세요</span><nav><button id="pcBtn" class="on">PC</button><button id="mBtn">모바일</button></nav></header>
@@ -110,11 +115,12 @@ body.mobile p,body.mobile .lead{max-width:34em}
 <article class="card"><h3>새해 첫 실험</h3><p><span class=nb>새로운 소재와</span> <span class=nb>측정 결과를 공개합니다.</span></p></article>
 <article class="card"><h3>만드는 사람들</h3><p><span class=nb>함께 일하는 에이전트들의</span> <span class=nb>역할과 검수 방식을</span> <span class=nb>소개합니다.</span></p></article>
 <article class="card"><h3>독자 질문</h3><p><span class=nb>궁금한 주제를 보내 주세요.</span> <span class=nb>다음 호에서 답합니다.</span></p></article></div>
-<p style="margin-top:40px"><b>올해도 힘드셨죠? 잊지 마세요. 내일도 해가 뜹니다.</b><br><span class=nb>Pishon Magazine</span> <span class=nb>2026년 12월호</span></p><span class="folio">END</span></section>
-</main><div id="tocBackdrop"></div><nav id="tocMenu" aria-label="목차"></nav><button type="button" id="folioLabel" aria-expanded="false">COVER · 1 / 7 ▾</button><div class="arrows"><button id="prev" aria-label="이전">‹</button><button id="next" aria-label="다음">›</button></div><footer><div id="bar"></div></footer>
+<span class="folio">07</span></section>
+<section class="page closing"><div class="kicker" style="color:#e8cb92;letter-spacing:.26em;margin-bottom:24px">CLOSING</div><p class="quote">올해도 힘드셨죠?<br>잊지 마세요.<br>내일도 해가 뜹니다.</p><div class="rule"></div><p class="sig">Pishon Magazine · 2026년 12월호</p><span class="folio">END</span></section>
+</main><div id="tocBackdrop"></div><nav id="tocMenu" aria-label="목차"></nav><button type="button" id="folioLabel" aria-expanded="false">COVER · 1 / 8 ▾</button><div class="arrows"><button id="prev" aria-label="이전">‹</button><button id="next" aria-label="다음">›</button></div><footer><div id="bar"></div></footer>
 <script>
 const book=document.getElementById('book'),bar=document.getElementById('bar'),folioEl=document.getElementById('folioLabel'),pages=[...document.querySelectorAll('.page')],labels=pages.map((p,idx)=>p.querySelector('.folio')?.textContent?.trim()||String(idx+1).padStart(2,'0'));let i=0;const tocMenu=document.getElementById('tocMenu'),tocBg=document.getElementById('tocBackdrop');
-const titles=['표지','발행인 인사말','한 달을 숫자로','12월의 장면들','에세이','함께 만든 팀','다음 호에서는'];
+const titles=['표지','발행인 인사말','한 달을 숫자로','12월의 장면들','에세이','함께 만든 팀','다음 호에서는','맺음말'];
 if(tocMenu){pages.forEach((_,idx)=>{const b=document.createElement('button');b.type='button';b.innerHTML=`<span class="n">${labels[idx]}</span><span>${titles[idx]||('페이지 '+(idx+1))}</span>`;b.onclick=()=>{go(idx);toggleToc(false);};tocMenu.appendChild(b);});}
 function toggleToc(open){const on=open!==undefined?open:!tocMenu.classList.contains('open');tocMenu.classList.toggle('open',on);tocBg.classList.toggle('open',on);folioEl.setAttribute('aria-expanded',String(on));}
 folioEl.onclick=()=>toggleToc();
